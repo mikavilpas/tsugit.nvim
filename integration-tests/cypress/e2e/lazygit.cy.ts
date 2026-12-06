@@ -14,7 +14,7 @@ const colors = {
 const lazygit = {
   filesPane: "Stash:",
   branchesPane: "Checkout:",
-  donateMessage: "Donate",
+  keybindingsMessage: "Keybindings",
 } as const
 
 describe("testing", () => {
@@ -77,10 +77,10 @@ describe("testing", () => {
       initializeGitRepositoryInDirectory()
 
       cy.typeIntoTerminal("{rightarrow}")
-      cy.contains(lazygit.donateMessage)
+      cy.contains(lazygit.keybindingsMessage)
 
       cy.contains(fakeGitRepoFileText).click({ force: true })
-      cy.contains(lazygit.donateMessage).should("not.exist")
+      cy.contains(lazygit.keybindingsMessage).should("not.exist")
     })
   })
 
@@ -103,10 +103,10 @@ describe("testing", () => {
       assertCurrentBufferName("fakegitrepo/other-file.txt")
 
       cy.typeIntoTerminal("{rightarrow}")
-      cy.contains(lazygit.donateMessage)
+      cy.contains(lazygit.keybindingsMessage)
 
       cy.typeIntoTerminal("q")
-      cy.contains(lazygit.donateMessage).should("not.exist")
+      cy.contains(lazygit.keybindingsMessage).should("not.exist")
       assertCurrentBufferName("fakegitrepo/other-file.txt")
     })
   })
@@ -121,7 +121,7 @@ describe("testing", () => {
       cy.typeIntoTerminal("itest commit message{esc}", { delay: 0 })
       nvim.runExCommand({ command: "write | bdelete" })
 
-      cy.contains(lazygit.donateMessage)
+      cy.contains(lazygit.keybindingsMessage)
 
       // make sure the backup file was written to disk
       nvim
@@ -168,7 +168,7 @@ describe("testing", () => {
       nvim.runExCommand({ command: "write | bdelete" })
 
       // lazygit should have been brought back
-      cy.contains("Donate")
+      cy.contains(lazygit.keybindingsMessage)
     })
   })
 
@@ -188,7 +188,7 @@ describe("testing", () => {
       })
 
       cy.typeIntoTerminal("{rightarrow}")
-      cy.contains("Donate")
+      cy.contains(lazygit.keybindingsMessage)
 
       // the file tree root item (📁 /) should be selected
       textIsVisibleWithBackgroundColor("/", colors.selectedItem)
@@ -203,7 +203,7 @@ describe("testing", () => {
       cy.typeIntoTerminal("e")
 
       // lazygit should have been hidden
-      cy.contains("Donate").should("not.exist")
+      cy.contains(lazygit.keybindingsMessage).should("not.exist")
 
       // the file should have been opened in neovim
       cy.contains(fakeGitRepoFileText).should("not.exist")
@@ -235,7 +235,7 @@ describe("testing", () => {
       {
         // manipulate the repoLevelLazygit
         cy.typeIntoTerminal("{rightarrow}")
-        cy.contains("Donate")
+        cy.contains(lazygit.keybindingsMessage)
 
         // the commit for the first file should be visible
         cy.contains("initial commit")
@@ -281,7 +281,7 @@ describe("testing", () => {
       {
         // manipulate the repoLevelLazygit again
         cy.typeIntoTerminal("{rightarrow}")
-        cy.contains("Donate")
+        cy.contains(lazygit.keybindingsMessage)
         cy.contains("Command log").should("not.exist") // should still be hidden (not closed)
       }
     })
