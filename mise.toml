@@ -1,9 +1,9 @@
 [tools]
-"github:jesseduffield/lazygit" = "0.66.3"
+"github:jesseduffield/lazygit" = "0.67.0"
 lua = "5.1"
 "github:JohnnyMorganz/stylua" = "2.6.0"
-"github:rvben/rumdl" = "0.3.10"
-"aqua:Kampfkarren/selene" = "0.32.0"
+"github:rvben/rumdl" = "0.3.11"
+"aqua:Kampfkarren/selene" = "0.33.0"
 
 [tasks]
 test = "luarocks test --local"
