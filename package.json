@@ -19,5 +19,5 @@
     "@mikavilpas/oxfmt-config": "3.0.3",
     "oxfmt": "0.81.0"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.27.0"
 }
