@@ -17,7 +17,7 @@
     "concurrently": "10.1.0",
     "cypress": "16.5.0",
     "eslint-plugin-no-only-tests": "3.4.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "tsx": "4.23.15",
     "type-fest": "6.0.3",
