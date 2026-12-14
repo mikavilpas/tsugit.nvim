@@ -121,6 +121,29 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
   end,
 })
 
+-- Neovim doesn't forward focus changes of its own UI (e.g. switching away from
+-- and back to the terminal emulator) to terminal buffers, only entering and
+-- leaving terminal mode. Without this lazygit doesn't notice that it regained
+-- focus, and so it doesn't refresh immediately. Lazygit enables focus
+-- reporting itself, so it is safe to send the reports while it is the focused
+-- terminal.
+vim.api.nvim_create_autocmd({ "FocusGained", "FocusLost" }, {
+  callback = function(event)
+    local current = vim.api.nvim_get_current_buf()
+    for _, lazygit in pairs(require("tsugit.cache").lazygit_cache) do
+      if lazygit.buf == current and lazygit:valid() then
+        local channel = vim.bo[current].channel
+        if channel > 0 then
+          vim.api.nvim_chan_send(
+            channel,
+            event.event == "FocusGained" and "\27[I" or "\27[O"
+          )
+        end
+      end
+    end
+  end,
+})
+
 ---@class tsugit.CallOptions
 ---@field config? tsugit.Config | {} # overrides to the default configuration, used for this call only
 ---@field cwd? string # the path to open lazygit in

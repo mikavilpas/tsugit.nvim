@@ -4,6 +4,7 @@ lua = "5.1"
 "github:JohnnyMorganz/stylua" = "2.7.0"
 "github:rvben/rumdl" = "0.4.2"
 "aqua:Kampfkarren/selene" = "0.33.0"
+yq = "4.54.3"
 
 [tasks]
 test = "luarocks test --local"
