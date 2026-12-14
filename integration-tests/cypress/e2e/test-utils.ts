@@ -27,3 +27,11 @@ export function waitForFormattingToHaveCompleted(nvim: NeovimContext): Cypress.C
     luaAssertion: `assert (_G.tsugit_formatting_done == true)`,
   })
 }
+
+export function sendNeovimFocusedEvent(nvim: NeovimContext): Cypress.Chainable<RunLuaCodeOutput> {
+  return nvim.runLuaCode({ luaCode: `vim.api.nvim_exec_autocmds("FocusGained", {})` })
+}
+
+export function sendNeovimUnfocusedEvent(nvim: NeovimContext): Cypress.Chainable<RunLuaCodeOutput> {
+  return nvim.runLuaCode({ luaCode: `vim.api.nvim_exec_autocmds("FocusLost", {})` })
+}

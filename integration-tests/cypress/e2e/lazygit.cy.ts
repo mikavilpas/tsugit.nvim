@@ -6,6 +6,8 @@ import {
   fakeGitRepoFileText,
   initializeGitRepositoryInDirectory,
   lazygitWasClosedMessage,
+  sendNeovimFocusedEvent,
+  sendNeovimUnfocusedEvent,
 } from "./test-utils.js"
 const colors = {
   selectedItem: rgbify(flavors.macchiato.colors.blue.rgb),
@@ -18,6 +20,79 @@ const lazygit = {
 } as const
 
 describe("testing", () => {
+  it("tells lazygit when neovim's focus changes", () => {
+    // Neovim doesn't forward the focus changes of the terminal emulator to its
+    // terminal buffers, so tsugit does it. Lazygit reports what it has seen in
+    // the file below, see LAZYGIT_FOCUS_STATE_FILE in the lazygit docs.
+    cy.visit("/")
+    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
+      cy.contains(fakeGitRepoFileText)
+      initializeGitRepositoryInDirectory()
+
+      // lazygit inherits the environment of neovim, so this must be set
+      // before it is started
+      nvim.runLuaCode({
+        luaCode: `vim.env.LAZYGIT_FOCUS_STATE_FILE = vim.fn.tempname(); return vim.env.LAZYGIT_FOCUS_STATE_FILE`,
+      })
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane)
+
+      const focusState = `(function() local f = assert(io.open(vim.env.LAZYGIT_FOCUS_STATE_FILE)); local s = f:read("*a"); f:close(); return s end)()`
+
+      nvim.waitForLuaCode({ luaAssertion: `assert(${focusState} == "focused")` })
+
+      // the terminal emulator loses focus
+      sendNeovimUnfocusedEvent(nvim)
+      nvim.waitForLuaCode({ luaAssertion: `assert(${focusState} == "unfocused")` })
+
+      // and then regains it
+      sendNeovimFocusedEvent(nvim)
+      nvim.waitForLuaCode({ luaAssertion: `assert(${focusState} == "focused")` })
+    })
+  })
+
+  it("refreshes lazygit when neovim regains focus", () => {
+    cy.visit("/")
+    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
+      cy.contains(fakeGitRepoFileText)
+      initializeGitRepositoryInDirectory()
+
+      // Turn off lazygit's timer based refreshes. Otherwise the new file could
+      // show up because of them, and the test would pass without the focus
+      // reports. Lazygit inherits the environment of neovim, so this must be
+      // set before it is started.
+      nvim.runBlockingShellCommand({
+        command: [
+          `yq --inplace '.git.autoRefresh = false |`,
+          `.git.autoDetectExternalChanges = false'`,
+          `"$HOME/.config/lazygit/config.yml"`,
+        ].join(" "),
+      })
+
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane)
+
+      // the terminal emulator loses focus, and a file is created while it is away
+      sendNeovimUnfocusedEvent(nvim)
+      const newFile = "created-while-unfocused.txt"
+      cy.nvim_runBlockingShellCommand({
+        command: `touch ${newFile}`,
+        cwdRelative: "fakegitrepo",
+      })
+
+      // lazygit doesn't know about the file yet. We trust that the timer based
+      // refreshes are off because waiting here would slow the tests down too
+      // much. This needs to be detected and kept up-to-date manually when
+      // lazygit changes its refresh behavior.
+      cy.contains(newFile).should("not.exist")
+
+      // the terminal emulator regains focus. Lazygit should show the file
+      // without any other interaction.
+      sendNeovimFocusedEvent(nvim)
+      cy.contains(newFile)
+    })
+  })
+
   it("can toggle lazygit on/off", () => {
     cy.visit("/")
     cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
