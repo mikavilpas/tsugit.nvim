@@ -74,6 +74,7 @@ describe("testing", () => {
     cy.visit("/")
     startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       cy.typeIntoTerminal("{rightarrow}")
+      assertLazygitIsFocused(nvim)
 
       // wait until lazygit has initialized and the main branch name is visible
       cy.contains("main")
@@ -90,6 +91,7 @@ describe("testing", () => {
 
       // lazygit is now in a non-default state. Let's toggle it off
       cy.typeIntoTerminal("{rightarrow}")
+      assertLazygitIsUnfocused(nvim)
       // lazygit should have disappeared
       cy.contains(lazygit.branchesPane).should("not.exist")
 
@@ -101,6 +103,7 @@ describe("testing", () => {
       // bring lazygit back. The pane should be the same as before - the state
       // must have been kept (lazygit was not actually closed, just toggled)
       cy.typeIntoTerminal("{rightarrow}")
+      assertLazygitIsFocused(nvim)
       cy.contains(lazygit.branchesPane)
 
       // now close lazygit and reopen it. The state should be reset.
