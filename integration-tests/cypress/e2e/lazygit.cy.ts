@@ -70,6 +70,33 @@ describe("testing", () => {
     })
   })
 
+  it("lazygit refreshes changed files when toggled back on", () => {
+    cy.visit("/")
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane)
+      assertLazygitIsFocused(nvim)
+
+      // hide lazygit
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane).should("not.exist")
+      assertLazygitIsUnfocused(nvim)
+
+      // a file is created while it is hidden
+      const newFile = "created-while-unfocused.txt"
+      cy.nvim_runBlockingShellCommand({
+        command: `touch ${newFile}`,
+        cwdRelative: "fakegitrepo",
+      })
+
+      // toggle lazygit back on
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane)
+      assertLazygitIsFocused(nvim)
+      cy.contains(newFile)
+    })
+  })
+
   it("can toggle lazygit on/off", () => {
     cy.visit("/")
     startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
