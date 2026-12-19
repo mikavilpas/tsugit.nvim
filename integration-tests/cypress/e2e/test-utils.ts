@@ -1,7 +1,7 @@
 import type { RunLuaCodeOutput } from "@tui-sandbox/library/server"
 
 import type { MyTestDirectoryFile } from "../../MyTestDirectory.js"
-import type { NeovimContext } from "../support/tui-sandbox.js"
+import type { MyStartNeovimServerArguments, NeovimContext } from "../support/tui-sandbox.js"
 
 export const fakeGitRepoFileText = "fake-git-repository-file-contents-71f64aabd056"
 
@@ -35,3 +35,10 @@ export function sendNeovimFocusedEvent(nvim: NeovimContext): Cypress.Chainable<R
 export function sendNeovimUnfocusedEvent(nvim: NeovimContext): Cypress.Chainable<RunLuaCodeOutput> {
   return nvim.runLuaCode({ luaCode: `vim.api.nvim_exec_autocmds("FocusLost", {})` })
 }
+
+export const startTestNeovim = (args?: MyStartNeovimServerArguments): Cypress.Chainable<NeovimContext> =>
+  cy.startNeovim(args).then(nvim => {
+    cy.contains(fakeGitRepoFileText)
+    initializeGitRepositoryInDirectory()
+    return cy.wrap(nvim)
+  })

@@ -4,10 +4,10 @@ import { rgbify, textIsVisibleWithBackgroundColor } from "@tui-sandbox/library"
 import {
   assertCurrentBufferName,
   fakeGitRepoFileText,
-  initializeGitRepositoryInDirectory,
   lazygitWasClosedMessage,
   sendNeovimFocusedEvent,
   sendNeovimUnfocusedEvent,
+  startTestNeovim,
 } from "./test-utils.js"
 const colors = {
   selectedItem: rgbify(flavors.macchiato.colors.blue.rgb),
@@ -25,10 +25,7 @@ describe("testing", () => {
     // terminal buffers, so tsugit does it. Lazygit reports what it has seen in
     // the file below, see LAZYGIT_FOCUS_STATE_FILE in the lazygit docs.
     cy.visit("/")
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       // lazygit inherits the environment of neovim, so this must be set
       // before it is started
       nvim.runLuaCode({
@@ -53,10 +50,7 @@ describe("testing", () => {
 
   it("refreshes lazygit when neovim regains focus", () => {
     cy.visit("/")
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       // Turn off lazygit's timer based refreshes. Otherwise the new file could
       // show up because of them, and the test would pass without the focus
       // reports. Lazygit inherits the environment of neovim, so this must be
@@ -95,11 +89,7 @@ describe("testing", () => {
 
   it("can toggle lazygit on/off", () => {
     cy.visit("/")
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      // wait until text on the start screen is visible
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       cy.typeIntoTerminal("{rightarrow}")
 
       // wait until lazygit has initialized and the main branch name is visible
@@ -147,10 +137,7 @@ describe("testing", () => {
   it("hides lazygit when clicked outside of the floating window", () => {
     cy.visit("/")
 
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(() => {
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(() => {
       cy.typeIntoTerminal("{rightarrow}")
       cy.contains(lazygit.keybindingsMessage)
 
@@ -162,14 +149,11 @@ describe("testing", () => {
   it("keeps focus on the previous buffer after closing", () => {
     cy.visit("/")
 
-    cy.startNeovim({
+    startTestNeovim({
       filename: {
         openInVerticalSplits: ["fakegitrepo/file.txt", "fakegitrepo/other-file.txt"],
       },
     }).then(nvim => {
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
       // make sure the first file is focused
       assertCurrentBufferName("fakegitrepo/file.txt")
 
@@ -189,9 +173,7 @@ describe("testing", () => {
   it("can open lazygit after COMMIT_EDITMSG is closed", () => {
     cy.visit("/")
 
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       nvim.runExCommand({ command: "e %:h/.git/COMMIT_EDITMSG" })
       cy.typeIntoTerminal("itest commit message{esc}", { delay: 0 })
       nvim.runExCommand({ command: "write | bdelete" })
@@ -213,12 +195,7 @@ describe("testing", () => {
   it("can write a lazygit commit message in neovim", () => {
     cy.visit("/")
 
-    cy.startNeovim({
-      filename: "fakegitrepo/file.txt",
-    }).then(nvim => {
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       cy.typeIntoTerminal("{rightarrow}")
       cy.contains("main")
 
@@ -250,11 +227,7 @@ describe("testing", () => {
   it("can open a file in neovim from lazygit", () => {
     cy.visit("/")
 
-    cy.startNeovim({
-      filename: "fakegitrepo/file.txt",
-    }).then(nvim => {
-      initializeGitRepositoryInDirectory()
-      cy.contains(fakeGitRepoFileText)
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       nvim.runBlockingShellCommand({
         command: "cd fakegitrepo && git add file.txt && git commit -a -m 'initial commit'",
       })
@@ -289,11 +262,7 @@ describe("testing", () => {
   it("can display the history for a single file", () => {
     cy.visit("/")
 
-    cy.startNeovim({
-      filename: "fakegitrepo/file.txt",
-    }).then(nvim => {
-      initializeGitRepositoryInDirectory()
-      cy.contains(fakeGitRepoFileText)
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       nvim.runBlockingShellCommand({
         command: "cd fakegitrepo && git add file.txt && git commit -a -m 'initial commit'",
       })
@@ -364,11 +333,7 @@ describe("testing", () => {
 
   it("can force_quit lazygit", () => {
     cy.visit("/")
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      // wait until text on the start screen is visible
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       cy.typeIntoTerminal("{rightarrow}")
 
       // wait until lazygit has initialized and the main branch name is visible
@@ -415,11 +380,7 @@ describe("testing", () => {
 describe("toggle_for_file", () => {
   it("opens lazygit in filter mode for the given file", () => {
     cy.visit("/")
-    cy.startNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      // wait until text on the start screen is visible
-      cy.contains(fakeGitRepoFileText)
-      initializeGitRepositoryInDirectory()
-
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
       // create a commit for the root repo that includes all files in this mini
       // repo
       cy.typeIntoTerminal("ofoo{esc}")
@@ -467,12 +428,10 @@ describe("toggle_for_file", () => {
   it("can start toggle_for_file in a different screen mode", () => {
     cy.visit("/")
 
-    cy.startNeovim({
+    startTestNeovim({
       filename: "fakegitrepo/file.txt",
       startupScriptModifications: ["map_key_to_start_lazygit_in_normal_screen_mode.lua"],
     }).then(nvim => {
-      initializeGitRepositoryInDirectory()
-      cy.contains(fakeGitRepoFileText)
       nvim.runBlockingShellCommand({
         command: "git add file.txt && git commit -a -m 'initial commit'",
         cwdRelative: "fakegitrepo",
