@@ -36,9 +36,24 @@ export function sendNeovimUnfocusedEvent(nvim: NeovimContext): Cypress.Chainable
   return nvim.runLuaCode({ luaCode: `vim.api.nvim_exec_autocmds("FocusLost", {})` })
 }
 
+export const assertLazygitIsFocused = (nvim: NeovimContext): Cypress.Chainable<RunLuaCodeOutput> =>
+  nvim.waitForLuaCode({ luaAssertion: `assert(_G.get_lazygit_focus_state() == "focused")` })
+
+export const assertLazygitIsUnfocused = (nvim: NeovimContext): Cypress.Chainable<RunLuaCodeOutput> =>
+  nvim.waitForLuaCode({ luaAssertion: `assert(_G.get_lazygit_focus_state() == "unfocused")` })
+
 export const startTestNeovim = (args?: MyStartNeovimServerArguments): Cypress.Chainable<NeovimContext> =>
-  cy.startNeovim(args).then(nvim => {
-    cy.contains(fakeGitRepoFileText)
-    initializeGitRepositoryInDirectory()
-    return cy.wrap(nvim)
-  })
+  cy
+    .startNeovim({
+      ...args,
+      startupScriptModifications: [
+        ...(args?.startupScriptModifications ?? []),
+        // all tests need to know the focus state of lazygit
+        "use_lazygit_focus_state_file.lua",
+      ],
+    })
+    .then(nvim => {
+      cy.contains(fakeGitRepoFileText)
+      initializeGitRepositoryInDirectory()
+      return cy.wrap(nvim)
+    })

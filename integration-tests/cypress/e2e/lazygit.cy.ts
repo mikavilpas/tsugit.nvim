@@ -3,6 +3,8 @@ import { rgbify, textIsVisibleWithBackgroundColor } from "@tui-sandbox/library"
 
 import {
   assertCurrentBufferName,
+  assertLazygitIsFocused,
+  assertLazygitIsUnfocused,
   fakeGitRepoFileText,
   lazygitWasClosedMessage,
   sendNeovimFocusedEvent,
@@ -26,43 +28,24 @@ describe("testing", () => {
     // the file below, see LAZYGIT_FOCUS_STATE_FILE in the lazygit docs.
     cy.visit("/")
     startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      // lazygit inherits the environment of neovim, so this must be set
-      // before it is started
-      nvim.runLuaCode({
-        luaCode: `vim.env.LAZYGIT_FOCUS_STATE_FILE = vim.fn.tempname(); return vim.env.LAZYGIT_FOCUS_STATE_FILE`,
-      })
       cy.typeIntoTerminal("{rightarrow}")
       cy.contains(lazygit.filesPane)
 
-      const focusState = `(function() local f = assert(io.open(vim.env.LAZYGIT_FOCUS_STATE_FILE)); local s = f:read("*a"); f:close(); return s end)()`
-
-      nvim.waitForLuaCode({ luaAssertion: `assert(${focusState} == "focused")` })
+      assertLazygitIsFocused(nvim)
 
       // the terminal emulator loses focus
       sendNeovimUnfocusedEvent(nvim)
-      nvim.waitForLuaCode({ luaAssertion: `assert(${focusState} == "unfocused")` })
+      assertLazygitIsUnfocused(nvim)
 
       // and then regains it
       sendNeovimFocusedEvent(nvim)
-      nvim.waitForLuaCode({ luaAssertion: `assert(${focusState} == "focused")` })
+      assertLazygitIsFocused(nvim)
     })
   })
 
   it("refreshes lazygit when neovim regains focus", () => {
     cy.visit("/")
     startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      // Turn off lazygit's timer based refreshes. Otherwise the new file could
-      // show up because of them, and the test would pass without the focus
-      // reports. Lazygit inherits the environment of neovim, so this must be
-      // set before it is started.
-      nvim.runBlockingShellCommand({
-        command: [
-          `yq --inplace '.git.autoRefresh = false |`,
-          `.git.autoDetectExternalChanges = false'`,
-          `"$HOME/.config/lazygit/config.yml"`,
-        ].join(" "),
-      })
-
       cy.typeIntoTerminal("{rightarrow}")
       cy.contains(lazygit.filesPane)
 

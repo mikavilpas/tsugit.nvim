@@ -62,6 +62,10 @@ export const MyTestDirectorySchema = z.object({
           name: z.literal("map_key_to_start_lazygit_in_normal_screen_mode.lua"),
           type: z.literal("file"),
         }),
+        "use_lazygit_focus_state_file.lua": z.object({
+          name: z.literal("use_lazygit_focus_state_file.lua"),
+          type: z.literal("file"),
+        }),
         "use_oxfmt_for_formatting.lua": z.object({
           name: z.literal("use_oxfmt_for_formatting.lua"),
           type: z.literal("file"),
@@ -149,6 +153,7 @@ export const testDirectoryFiles = z.enum([
   ".config/nvim_formatting",
   ".config",
   "config-modifications/map_key_to_start_lazygit_in_normal_screen_mode.lua",
+  "config-modifications/use_lazygit_focus_state_file.lua",
   "config-modifications/use_oxfmt_for_formatting.lua",
   "config-modifications/use_prettierd_for_formatting.lua",
   "config-modifications",
