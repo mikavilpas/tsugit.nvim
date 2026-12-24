@@ -94,30 +94,9 @@ or the [latest version](https://github.com/mikavilpas/dotfiles/blob/main/.config
 
 These are cool features that can be enabled manually with a bit of extra work.
 
-> [!TIP]
->
-> I'm looking for a way to make it easier to integrate these features. For now, you can add these manually to your
-> config.
-
-### Write commit messages in Neovim
-
-With the following config, lazygit uses the parent nvim to edit commit messages. `:bd[elete]` when you are done to
-return to lazygit.
-
-When using lazygit outside of Neovim, lazygit will open a new Neovim instance.
-
-```yaml
-# /Users/mikavilpas/.config/lazygit/config.yml
-os:
-  edit: "nvim {{filename}}"
-  editAtLine: "nvim +{{line}} {{filename}}"
-  editAtLineAndWait: "nvim +{{line}} {{filename}}"
-```
-
 ### AI assisted commit messages in Neovim
 
-If you use an AI assistant that can complete text in Neovim, you can use it to write commit messages. It should get
-activated automatically when you follow [the previous step](#write-commit-messages-in-neovim).
+If you use an AI assistant that can complete text in Neovim, you can use it to write commit messages.
 
 I also recommend giving the assistant more context by providing the full diff of the change as text. This feature is
 built-in to git, but it's not enabled by default. You can enable it with the following config:
