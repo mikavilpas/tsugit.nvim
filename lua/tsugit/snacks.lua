@@ -10,6 +10,9 @@ function M.maybe_create_lazygit(args, options, cwd_absolute, on_buf)
   ---@type snacks.terminal.Opts
   local default_opts = {
     cwd = cwd_absolute,
+    env = {
+      GIT_EDITOR = "nvim",
+    },
     win = {
       backdrop = false,
       relative = "editor",

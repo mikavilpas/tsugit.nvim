@@ -10,10 +10,6 @@ gui:
   showFileTree: true
   commitHashLength: 0
   nerdFontsVersion: "3"
-os:
-  edit: "nvim {{filename}}"
-  editAtLine: "nvim +{{line}} {{filename}}"
-  editAtLineAndWait: "nvim +{{line}} {{filename}}"
 promptToReturnFromSubprocess: false
 .git:
   # the tests avoid timing issues by manipulating this deterministically with

@@ -7,6 +7,17 @@ export const fakeGitRepoFileText = "fake-git-repository-file-contents-71f64aabd0
 
 export const lazygitWasClosedMessage = "tsugit.nvim: lazygit closed for"
 
+/** lazygit guesses what editor should be used based on these variables
+ * (https://github.com/jesseduffield/lazygit/blob/b289ceba9cf68f8ac9119aad095ce656e355bd0a/pkg/commands/git_commands/file.go?plain=1#L83-L98),
+ * but tsugit.nvim makes sure neovim is used so files can be opened in neovim
+ * from lazygit.
+ */
+const unsetEditorEnvironmentVariables = {
+  GIT_EDITOR: "nano",
+  VISUAL: "nano",
+  EDITOR: "nano",
+}
+
 export function initializeGitRepositoryInDirectory(relativePath: MyTestDirectoryFile = "fakegitrepo"): void {
   cy.nvim_runBlockingShellCommand({
     command: `git init`,
@@ -51,6 +62,10 @@ export const startTestNeovim = (args?: MyStartNeovimServerArguments): Cypress.Ch
         // all tests need to know the focus state of lazygit
         "use_lazygit_focus_state_file.lua",
       ],
+      additionalEnvironmentVariables: {
+        ...args?.additionalEnvironmentVariables,
+        ...unsetEditorEnvironmentVariables,
+      },
     })
     .then(nvim => {
       cy.contains(fakeGitRepoFileText)
