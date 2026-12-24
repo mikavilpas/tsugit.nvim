@@ -148,10 +148,9 @@ function M.toggle(args, options)
   assert(config.keys.toggle, "tsugit.nvim: missing the toggle key")
 
   local absolute_cwd = options.cwd
-    or vim.fn.fnamemodify(
-      -- make it absolute
-      vim.fn.fnameescape(require("snacks.git").get_root() or vim.fn.getcwd()),
-      ":p"
+    -- make it absolute
+    or vim.fs.abspath(
+      vim.fn.fnameescape(require("snacks.git").get_root() or vim.fn.getcwd())
     )
 
   local key = vim.inspect({ cwd = vim.inspect(absolute_cwd), args = args })
