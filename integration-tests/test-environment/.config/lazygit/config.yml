@@ -15,5 +15,7 @@ git:
   # the tests avoid timing issues by manipulating this deterministically with
   # focus events instead
   autoDetectExternalChanges: false
+  autoRefresh: false
+  autoFetch: false
 update:
   method: never
