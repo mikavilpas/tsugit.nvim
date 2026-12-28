@@ -11,7 +11,7 @@ gui:
   commitHashLength: 0
   nerdFontsVersion: "3"
 promptToReturnFromSubprocess: false
-.git:
+git:
   # the tests avoid timing issues by manipulating this deterministically with
   # focus events instead
   autoDetectExternalChanges: false
