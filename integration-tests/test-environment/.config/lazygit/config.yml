@@ -1,4 +1,4 @@
-# # yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
 #
 # https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
 
@@ -11,7 +11,9 @@ gui:
   commitHashLength: 0
   nerdFontsVersion: "3"
 promptToReturnFromSubprocess: false
-.git:
+git:
   # the tests avoid timing issues by manipulating this deterministically with
   # focus events instead
   autoDetectExternalChanges: false
+update:
+  method: never
