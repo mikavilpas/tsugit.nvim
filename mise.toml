@@ -1,5 +1,5 @@
 [tools]
-"github:jesseduffield/lazygit" = "0.68.0"
+"github:jesseduffield/lazygit" = "0.69.0"
 lua = "5.1"
 "github:JohnnyMorganz/stylua" = "2.7.0"
 "github:rvben/rumdl" = "0.4.4"
