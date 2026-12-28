@@ -258,7 +258,8 @@ describe("testing", () => {
       // the root of the tree)
       cy.typeIntoTerminal("j")
 
-      textIsVisibleWithBackgroundColor("??", colors.selectedItem)
+      textIsVisibleWithBackgroundColor("?", colors.selectedItem)
+      textIsVisibleWithBackgroundColor("file2.txt", colors.selectedItem)
 
       // edit the file. This should call neovim to open the file.
       cy.typeIntoTerminal("e")
