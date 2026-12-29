@@ -72,3 +72,9 @@ export const startTestNeovim = (args?: MyStartNeovimServerArguments): Cypress.Ch
       initializeGitRepositoryInDirectory()
       return cy.wrap(nvim)
     })
+
+export const lazygit = {
+  filesPane: "Stash:",
+  branchesPane: "Checkout:",
+  keybindingsMessage: "Keybindings",
+} as const
