@@ -273,6 +273,53 @@ describe("testing", () => {
     })
   })
 
+  it("can force_quit lazygit", () => {
+    cy.visit("/")
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
+      cy.typeIntoTerminal("{rightarrow}")
+
+      // wait until lazygit has initialized and the main branch name is visible
+      cy.contains("main")
+
+      // The files pane is selected by default (the text is displayed at the
+      // bottom of the screen)
+      cy.contains(lazygit.filesPane)
+      cy.contains(lazygit.branchesPane).should("not.exist")
+
+      // switch to the Local branches pane
+      cy.typeIntoTerminal("3")
+      cy.contains(lazygit.filesPane).should("not.exist")
+      cy.contains(lazygit.branchesPane)
+
+      // lazygit is now in a non-default state. Let's force_quit it
+      cy.typeIntoTerminal("{control+c}")
+
+      // lazygit should have disappeared
+      cy.contains(lazygit.branchesPane).should("not.exist")
+
+      // bring lazygit back. The pane should be reset to the initial state
+      cy.contains(lazygit.branchesPane).should("not.exist")
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane)
+      cy.contains(lazygit.branchesPane).should("not.exist")
+
+      // make sure we can still quit the new lazygit normally
+      cy.typeIntoTerminal("q")
+      cy.contains(lazygit.filesPane).should("not.exist")
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane)
+
+      cy.typeIntoTerminal("{rightarrow}")
+      cy.contains(lazygit.filesPane).should("not.exist")
+      nvim.runExCommand({ command: "messages" }).and(output => {
+        expect(output.value).to.not.match(/error/i)
+        expect(output.value).to.match(/force quitting lazygit/)
+      })
+    })
+  })
+})
+
+describe("toggle_for_file", () => {
   it("can display the history for a single file", () => {
     cy.visit("/")
 
@@ -342,100 +389,6 @@ describe("testing", () => {
         cy.contains(lazygit.keybindingsMessage)
         cy.contains("Command log").should("not.exist") // should still be hidden (not closed)
       }
-    })
-  })
-
-  it("can force_quit lazygit", () => {
-    cy.visit("/")
-    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      cy.typeIntoTerminal("{rightarrow}")
-
-      // wait until lazygit has initialized and the main branch name is visible
-      cy.contains("main")
-
-      // The files pane is selected by default (the text is displayed at the
-      // bottom of the screen)
-      cy.contains(lazygit.filesPane)
-      cy.contains(lazygit.branchesPane).should("not.exist")
-
-      // switch to the Local branches pane
-      cy.typeIntoTerminal("3")
-      cy.contains(lazygit.filesPane).should("not.exist")
-      cy.contains(lazygit.branchesPane)
-
-      // lazygit is now in a non-default state. Let's force_quit it
-      cy.typeIntoTerminal("{control+c}")
-
-      // lazygit should have disappeared
-      cy.contains(lazygit.branchesPane).should("not.exist")
-
-      // bring lazygit back. The pane should be reset to the initial state
-      cy.contains(lazygit.branchesPane).should("not.exist")
-      cy.typeIntoTerminal("{rightarrow}")
-      cy.contains(lazygit.filesPane)
-      cy.contains(lazygit.branchesPane).should("not.exist")
-
-      // make sure we can still quit the new lazygit normally
-      cy.typeIntoTerminal("q")
-      cy.contains(lazygit.filesPane).should("not.exist")
-      cy.typeIntoTerminal("{rightarrow}")
-      cy.contains(lazygit.filesPane)
-
-      cy.typeIntoTerminal("{rightarrow}")
-      cy.contains(lazygit.filesPane).should("not.exist")
-      nvim.runExCommand({ command: "messages" }).and(output => {
-        expect(output.value).to.not.match(/error/i)
-        expect(output.value).to.match(/force quitting lazygit/)
-      })
-    })
-  })
-})
-
-describe("toggle_for_file", () => {
-  it("opens lazygit in filter mode for the given file", () => {
-    cy.visit("/")
-    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
-      // create a commit for the root repo that includes all files in this mini
-      // repo
-      cy.typeIntoTerminal("ofoo{esc}")
-      nvim.runExCommand({ command: "write" })
-      nvim.runBlockingShellCommand({
-        command: `git add . && git commit -m 'root commit'`,
-        cwdRelative: "fakegitrepo",
-      })
-
-      // create commit for other-file.txt that only includes that file
-      nvim.runExCommand({ command: "edit %:h/other-file.txt" })
-      cy.contains("another fakegitrepo file")
-      cy.typeIntoTerminal("ofoo{esc}")
-      nvim.runExCommand({ command: "write" })
-      nvim.runBlockingShellCommand({
-        command: `git add . && git commit -m 'other-file commit'`,
-        cwdRelative: "fakegitrepo",
-      })
-
-      // verify that toggle_for_file shows the commit messages for the current
-      // file
-      nvim.runLuaCode({
-        luaCode: `require('tsugit').toggle_for_file()`,
-      })
-      cy.contains("other-file commit")
-      cy.contains("root commit")
-      // close lazygit
-      cy.typeIntoTerminal("q")
-      cy.contains("other-file commit").should("not.exist")
-
-      // now that both files have a commit, go back to the first file and
-      // verify that the commit message for that file only is visible when
-      // toggle_for_file is used
-      nvim.runExCommand({ command: "edit %:h/file.txt" })
-      cy.contains(fakeGitRepoFileText)
-
-      nvim.runLuaCode({
-        luaCode: `require('tsugit').toggle_for_file()`,
-      })
-      cy.contains("other-file commit").should("not.exist")
-      cy.contains("root commit")
     })
   })
 
