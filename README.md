@@ -46,9 +46,11 @@ return {
     },
     {
       "<leader>gl",
+      mode = { "n", "v" },
       function()
         -- display the commit history for the current file in lazygit.
         -- do not keep lazygit open after it has been closed.
+        -- When activated in visual mode, filters by the selected line range.
         require("tsugit").toggle_for_file()
       end,
       { silent = true, desc = "lazygit file commits" },
