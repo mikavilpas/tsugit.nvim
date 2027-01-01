@@ -285,6 +285,19 @@ end
 ---@param options? tsugit.CallOptions | {}
 ---@param additional_args? string[] # additional arguments to pass to lazygit
 function M.toggle_for_file(path, options, additional_args)
+  ---@type [integer, integer] | nil
+  local line_selection = nil
+  do
+    local mode = vim.api.nvim_get_mode().mode
+    if mode == "v" or mode == "V" then
+      local start_pos = vim.fn.getpos("v")
+      local end_pos = vim.fn.getpos(".")
+      local start_line = math.min(start_pos[2], end_pos[2])
+      local end_line = math.max(start_pos[2], end_pos[2])
+      line_selection = { start_line, end_line }
+    end
+  end
+
   path = path or vim.fn.expand("%:p")
   if not path then
     -- might happen if the current buffer is not a file (rare)
@@ -296,6 +309,14 @@ function M.toggle_for_file(path, options, additional_args)
   options = options or {}
   options.tries_remaining = 1 -- just one try
   local args = vim.list_extend({ "--filter", path }, additional_args or {})
+
+  if line_selection then
+    table.insert(args, "--line-range")
+    table.insert(
+      args,
+      string.format("%d,%d", line_selection[1], line_selection[2])
+    )
+  end
 
   return M.toggle(args, options)
 end
