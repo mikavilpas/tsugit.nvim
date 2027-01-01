@@ -222,8 +222,8 @@ importers:
         specifier: 7.1.2000
         version: 7.1.2000
       tsx:
-        specifier: 4.23.16
-        version: 4.23.16
+        specifier: 4.23.17
+        version: 4.23.17
       type-fest:
         specifier: 6.0.3
         version: 6.0.3
@@ -1735,6 +1735,11 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
+  tsx@4.23.17:
+    resolution: {integrity: sha512-faOh522HpBkBeqFaKEQfMjSXxikQ/VT5e61M37lAh9aUdyApbjDhN1Ccw/Tq7U+R1nP2w+G32mtDGx0MNR54VA==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   tunnel-agent@0.6.0:
     resolution: {integrity: sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==}
 
@@ -3112,6 +3117,12 @@ snapshots:
   tslib@2.8.1: {}
 
   tsx@4.23.16:
+    dependencies:
+      esbuild: 0.28.2
+    optionalDependencies:
+      fsevents: 2.3.3
+
+  tsx@4.23.17:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
