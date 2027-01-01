@@ -91,4 +91,74 @@ describe("toggle_for_file", () => {
       cy.contains("Worktrees")
     })
   })
+
+  it("can display the history for a range of lines in a file", () => {
+    cy.visit("/")
+
+    const commitMessages = {
+      initial: "initial commit",
+      firstLine: "first line commit",
+      secondLine: "second line commit",
+    }
+
+    startTestNeovim({ filename: "fakegitrepo/file.txt" }).then(nvim => {
+      nvim.runBlockingShellCommand({
+        command: `git add file.txt && git commit -a -m '${commitMessages.initial}'`,
+        cwdRelative: "fakegitrepo",
+      })
+      nvim.runExCommand({ command: "edit %:h/file.txt" })
+      cy.contains("fake-git-repository-file-contents-")
+
+      {
+        // change the first line of the file and commit
+        nvim.runExCommand({ command: "normal! ccfirst line" })
+        nvim.runExCommand({ command: "write" })
+        nvim.runBlockingShellCommand({
+          command: `git add file.txt && git commit -a -m '${commitMessages.firstLine}'`,
+          cwdRelative: "fakegitrepo",
+        })
+      }
+      {
+        // add a second line to the file and commit
+        nvim.runExCommand({ command: "normal! osecond line" })
+
+        nvim.runExCommand({ command: "write" })
+        nvim.runBlockingShellCommand({
+          command: `git add file.txt && git commit -a -m '${commitMessages.secondLine}'`,
+          cwdRelative: "fakegitrepo",
+        })
+      }
+
+      {
+        // select the second line of the file and make sure only that is shown
+        cy.typeIntoTerminal("V")
+        cy.nvim_waitForLuaCode({ luaAssertion: "assert(vim.fn.line('v') == 2)" })
+        // open lazygit
+        cy.typeIntoTerminal(" gl")
+        cy.contains("Filtering by lines 2-2")
+
+        // only the second line commit should be visible
+        cy.contains(commitMessages.secondLine)
+        cy.contains(commitMessages.firstLine).should("not.exist")
+        cy.contains(commitMessages.initial).should("not.exist")
+        // close lazygit
+        cy.typeIntoTerminal("q")
+        cy.contains(commitMessages.secondLine).should("not.exist")
+      }
+
+      {
+        // select the first line of the file and make sure its history is shown
+        cy.typeIntoTerminal("ggV")
+        cy.nvim_waitForLuaCode({ luaAssertion: "assert(vim.fn.line('v') == 1)" })
+        // open lazygit
+        cy.typeIntoTerminal(" gl")
+        cy.contains("Filtering by lines 1-1")
+
+        // only the commits for the first line should be visible
+        cy.contains(commitMessages.initial)
+        cy.contains(commitMessages.firstLine)
+        cy.contains(commitMessages.secondLine).should("not.exist")
+      }
+    })
+  })
 })

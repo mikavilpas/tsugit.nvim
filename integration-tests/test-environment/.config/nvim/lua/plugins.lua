@@ -42,6 +42,7 @@ local plugins = {
       },
       {
         "<leader>gl",
+        mode = { "n", "v" },
         function()
           -- open lazygit history for the current file
           local absolutePath = vim.api.nvim_buf_get_name(0)
