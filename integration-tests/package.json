@@ -19,7 +19,7 @@
     "eslint-plugin-no-only-tests": "3.4.0",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
-    "tsx": "4.23.16",
+    "tsx": "4.23.17",
     "type-fest": "6.0.3",
     "typescript": "7.1.2",
     "wait-on": "9.5.1",
